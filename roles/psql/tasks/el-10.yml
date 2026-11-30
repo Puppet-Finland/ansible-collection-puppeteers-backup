@@ -1,0 +1,11 @@
+---
+- name: Install postgresql yum repo
+  ansible.builtin.dnf:
+    name: 'https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-x86_64/pgdg-redhat-repo-latest.noarch.rpm'
+    disable_gpg_check: true
+    state: present
+
+- name: Install postgresql client on a RHEL derivative
+  ansible.builtin.dnf:
+    name: postgresql15
+    state: present

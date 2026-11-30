@@ -118,3 +118,25 @@ Designed to be used after [vbotka.rsnapshot](https://github.com/Puppet-Finland/a
 You need to pass the SSH private key as a parameter:
 
 * *puppeteers_backup_vbotka_rsnapshot_misc_ssh_private_key_content*
+
+## psql
+
+This role configures cronjobs to back up PostgreSQL databases with pg_dump. It also installs postgresql client utilities automatically on some platforms, in particular:
+
+* Ubuntu 18.04
+* Rocky Linux 10
+
+To use the role you need to pass a bunch of variables:
+
+* **puppeteers_backup_psql_backup_path:** directory where backups will be placed to.
+* **puppeteers_backup_psql_cron_hour:** which hour to run the cronjob on.
+* **puppeteers_backup_psql_cron_minute:** which minute to run the cronjob on.
+* **puppeteers_backup_psql_host:** hostname or IP address of the postgresql server.
+* **puppeteers_backup_psql_pg_client_version:** PostgreSQL client version (e.g. 17).
+* **puppeteers_backup_psql_dbname:** name of the database to back up.
+* **puppeteers_backup_psql_user:** postgresql username to authenticate as.
+* **puppeteers_backup_psql_password:** password to use for the postgresql user.
+* **puppeteers_backup_psql_pg_dump_path:** location of the pg_dump executable matching the postgresql version.
+* **puppeteers_backup_psql_backup_basename:** basename of the backup dump file.
+
+All backups are compressed with gzip.

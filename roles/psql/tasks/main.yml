@@ -17,38 +17,14 @@
   ansible.builtin.debug:
     var: ansible_facts
 
-- name: Install postgresql client for RHEL derivates
-  block:
-    - name: Install postgresql yum repo
-      ansible.builtin.dnf:
-        name: 'https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-x86_64/pgdg-redhat-repo-latest.noarch.rpm'
-        disable_gpg_check: true
-        state: present
+- name: Install postgresql client for Enterprise Linux 10
+  ansible.builtin.import_tasks:
+    file: el-10.yml
+  when: ansible_facts['os_family'] == "RedHat" and ansible_facts['distribution_major_version'] == "10"
 
-    - name: Install postgresql client on a RHEL derivative
-      ansible.builtin.dnf:
-        name: postgresql15
-        state: present
-
-  when: ansible_facts['os_family'] == "RedHat"
-
-- name: Install postgresql client for outdated Ubuntu
-  block:
-    - name: Add apt key
-      ansible.builtin.shell:
-        cmd: "curl https://www.postgresql.org/media/keys/ACCC4CF8.asc|apt-key add -"
-
-    - name: Add sources.list fragment
-      ansible.builtin.shell:
-        cmd: "echo \"deb https://apt-archive.postgresql.org/pub/repos/apt bionic-pgdg main\" > /etc/apt/sources.list.d/pg-archive.list"
-        creates: /etc/apt/sources.list.d/pg-archive.list
-
-    - name: Add install postgresql-client package
-      ansible.builtin.shell:
-        cmd: "apt-get update && apt-get -y install postgresql-client-{{ puppeteers_backup_psql_pg_client_version }}"
-        creates: "{{ puppeteers_backup_psql_pg_dump_path }}"
-      environment:
-        DEBIAN_FRONEND: noninteractive
+- name: Install postgresql client for outdated Ubuntu 18.04
+  ansible.builtin.import_tasks:
+    file: ubuntu-18.04.yml
   when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts['distribution_release'] == "bionic"
 
 - name: Create backup directory
