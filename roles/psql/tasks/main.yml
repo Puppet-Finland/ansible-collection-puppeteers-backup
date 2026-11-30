@@ -1,0 +1,75 @@
+---
+- name: Validate parameters
+  ansible.builtin.assert:
+    that:
+      - puppeteers_backup_psql_host is string
+      - puppeteers_backup_psql_dbname is string
+      - puppeteers_backup_psql_user is string
+      - puppeteers_backup_psql_password is defined
+      - puppeteers_backup_psql_pg_dump_path is string
+      - puppeteers_backup_psql_pg_client_version is number
+      - puppeteers_backup_psql_backup_path is string
+      - puppeteers_backup_psql_backup_basename is string
+      - puppeteers_backup_psql_cron_hour is string or ((puppeteers_backup_psql_cron_hour | int >= 0) and (puppeteers_backup_psql_cron_hour | int <= 23))
+      - puppeteers_backup_psql_cron_minute is string or ((puppeteers_backup_psql_cron_minute | int >= 0) and (puppeteers_backup_psql_cron_minute | int <= 59))
+
+- name: Print facts
+  ansible.builtin.debug:
+    var: ansible_facts
+
+- name: Install postgresql client for RHEL derivates
+  block:
+    - name: Install postgresql yum repo
+      ansible.builtin.dnf:
+        name: 'https://download.postgresql.org/pub/repos/yum/reporpms/EL-10-x86_64/pgdg-redhat-repo-latest.noarch.rpm'
+        disable_gpg_check: true
+        state: present
+
+    - name: Install postgresql client on a RHEL derivative
+      ansible.builtin.dnf:
+        name: postgresql15
+        state: present
+
+  when: ansible_facts['os_family'] == "RedHat"
+
+- name: Install postgresql client for outdated Ubuntu
+  block:
+    - name: Add apt key
+      ansible.builtin.shell:
+        cmd: "curl https://www.postgresql.org/media/keys/ACCC4CF8.asc|apt-key add -"
+
+    - name: Add sources.list fragment
+      ansible.builtin.shell:
+        cmd: "echo \"deb https://apt-archive.postgresql.org/pub/repos/apt bionic-pgdg main\" > /etc/apt/sources.list.d/pg-archive.list"
+        creates: /etc/apt/sources.list.d/pg-archive.list
+
+    - name: Add install postgresql-client package
+      ansible.builtin.shell:
+        cmd: "apt-get update && apt-get -y install postgresql-client-{{ puppeteers_backup_psql_pg_client_version }}"
+        creates: "{{ puppeteers_backup_psql_pg_dump_path }}"
+      environment:
+        DEBIAN_FRONEND: noninteractive
+  when: ansible_facts['distribution'] == "Ubuntu" and ansible_facts['distribution_release'] == "bionic"
+
+- name: Create backup directory
+  ansible.builtin.file:
+    path: "{{ puppeteers_backup_psql_backup_path }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0750'
+
+- name: Add backup cronjob
+  ansible.builtin.cron:
+    name: postgresql-backup-marketplace-cron
+    job: "PGPASSWORD={{ puppeteers_backup_psql_password }} {{ puppeteers_backup_psql_pg_dump_path }} -h {{ puppeteers_backup_psql_host }} -U {{ puppeteers_backup_psql_user }} {{ puppeteers_backup_psql_dbname }}|gzip > \"{{ puppeteers_backup_psql_backup_path }}/{{puppeteers_backup_psql_backup_basename}}.sql.gz\""
+    hour: "{{ puppeteers_backup_psql_cron_hour }}"
+    minute: "{{ puppeteers_backup_psql_cron_minute }}"
+
+- name: Set file properties on the backup file
+  ansible.builtin.file:
+    state: touch
+    path: "{{ puppeteers_backup_psql_backup_path }}/{{puppeteers_backup_psql_backup_basename}}.sql.gz"
+    owner: root
+    group: root
+    mode: '0640'
