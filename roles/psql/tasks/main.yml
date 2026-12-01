@@ -37,7 +37,7 @@
 
 - name: Add backup cronjob
   ansible.builtin.cron:
-    name: postgresql-backup-marketplace-cron
+    name: "postgresql-backup-{{ puppeteers_backup_psql_dbname }}-cron"
     job: "PGPASSWORD={{ puppeteers_backup_psql_password }} {{ puppeteers_backup_psql_pg_dump_path }} -h {{ puppeteers_backup_psql_host }} -U {{ puppeteers_backup_psql_user }} {{ puppeteers_backup_psql_dbname }}|gzip > \"{{ puppeteers_backup_psql_backup_path }}/{{puppeteers_backup_psql_backup_basename}}.sql.gz\""
     hour: "{{ puppeteers_backup_psql_cron_hour }}"
     minute: "{{ puppeteers_backup_psql_cron_minute }}"
