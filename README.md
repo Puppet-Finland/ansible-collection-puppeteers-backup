@@ -140,3 +140,24 @@ To use the role you need to pass a bunch of variables:
 * **puppeteers_backup_psql_backup_basename:** basename of the backup dump file.
 
 All backups are compressed with gzip.
+
+# file_prometheus_metrics
+
+This role installs a script that generates metrics based on age of files given
+as the parameter. Its main use-case is to ensure that backup files such as
+those created by the puppeteers.backup.psql role do not get stale. The role
+takes only one mandatory parameter:
+
+```
+puppeteers_backup_file_prometheus_metrics_files:
+  - /var/backup/local/database1.sql.gz
+  - /var/backup/local/database2.sql.gz
+```
+
+All other parameters have generally sane defaults:
+
+```
+puppeteers_backup_file_prometheus_metrics_cron_hour: "*"
+puppeteers_backup_file_prometheus_metrics_cron_minute: 20
+puppeteers_backup_file_prometheus_metrics_textfile_collector_dir: /var/lib/node_exporter
+```

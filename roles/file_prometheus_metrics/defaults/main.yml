@@ -1,0 +1,3 @@
+puppeteers_backup_file_prometheus_metrics_cron_hour: "*"
+puppeteers_backup_file_prometheus_metrics_cron_minute: 20
+puppeteers_backup_file_prometheus_metrics_textfile_collector_dir: /var/lib/node_exporter

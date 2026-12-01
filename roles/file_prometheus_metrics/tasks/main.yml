@@ -1,0 +1,27 @@
+---
+- name: Validate parameters
+  ansible.builtin.assert:
+    that:
+      - puppeteers_backup_file_prometheus_metrics_files is not string and puppeteers_backup_file_prometheus_metrics_files is not mapping and puppeteers_backup_file_prometheus_metrics_files is iterable
+      - puppeteers_backup_file_prometheus_metrics_cron_hour is string or ((puppeteers_backup_file_prometheus_metrics_cron_hour | int >= 0) and (puppeteers_backup_file_prometheus_metrics_cron_hour | int <= 23))
+      - puppeteers_backup_file_prometheus_metrics_cron_minute is string or ((puppeteers_backup_file_prometheus_metrics_cron_minute | int >= 0) and (puppeteers_backup_file_prometheus_metrics_cron_minute | int <= 59))
+      - puppeteers_backup_file_prometheus_metrics_textfile_collector_dir is string
+
+- name: Install metrics generation script
+  ansible.builtin.template:
+    src: create-file-age-metrics.sh.j2
+    dest: /usr/local/bin/create-file-age-metrics.sh
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Generate options string for files to back up
+  ansible.builtin.set_fact:
+    puppeteers_backup_file_prometheus_metrics_file_options: "{% for f in puppeteers_backup_file_prometheus_metrics_files %}-f {{ f }} {% endfor %}"
+
+- name: Add Prometheus metrics gathering cronjob
+  ansible.builtin.cron:
+    name: "Create file age metrics"
+    job: "/usr/local/bin/create-file-age-metrics.sh -a 2880 -p backups {{ puppeteers_backup_file_prometheus_metrics_file_options }} > {{ puppeteers_backup_file_prometheus_metrics_textfile_collector_dir }}/backups_file_age_metrics.prom"
+    hour: "{{ puppeteers_backup_file_prometheus_metrics_cron_hour }}"
+    minute: "{{ puppeteers_backup_file_prometheus_metrics_cron_minute }}"
