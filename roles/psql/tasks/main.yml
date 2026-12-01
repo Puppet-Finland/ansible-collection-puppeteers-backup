@@ -13,10 +13,6 @@
       - puppeteers_backup_psql_cron_hour is string or ((puppeteers_backup_psql_cron_hour | int >= 0) and (puppeteers_backup_psql_cron_hour | int <= 23))
       - puppeteers_backup_psql_cron_minute is string or ((puppeteers_backup_psql_cron_minute | int >= 0) and (puppeteers_backup_psql_cron_minute | int <= 59))
 
-- name: Print facts
-  ansible.builtin.debug:
-    var: ansible_facts
-
 - name: Install postgresql client for Enterprise Linux 10
   ansible.builtin.import_tasks:
     file: el-10.yml
